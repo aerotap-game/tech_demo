@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tech Store Demo</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root { --bg: #f2f2f7; --card: #ffffff; --text: #000000; --sub: #8e8e93; --accent: #007aff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .header { font-size: 20px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; background: #e5e5ea; color: #3a3a3c; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+    .tabs { display: flex; background: #e5e5ea; border-radius: 10px; padding: 2px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 8px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+    .tab.active { background: var(--card); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .desc { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
+    .price { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    input { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 10px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 14px; background: var(--card); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span>Каталог техники</span>
+    <span class="badge">В наличии • Минск</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('catalog', this)">Витрина</div>
+    <div class="tab" onclick="switchTab('tradein', this)">Оценка Trade-In</div>
+  </div>
+
+  <div id="catalog">
+    <div class="card">
+      <div class="title">iPhone 16 Pro Max 256GB Desert Titanium</div>
+      <div class="desc">Новый, запечатанный, официальная гарантия 12 мес.</div>
+      <div class="price">4 150 BYN</div>
+      <button class="btn" onclick="demoAction('Заявка на бронь: iPhone 16 Pro Max 256GB отправлена менеджеру!')">Забронировать</button>
+    </div>
+    <div class="card">
+      <div class="title">iPhone 16 Pro 128GB Natural Titanium</div>
+      <div class="desc">В наличии, чехол и защитное стекло в подарок</div>
+      <div class="price">3 590 BYN</div>
+      <button class="btn" onclick="demoAction('Заявка на бронь: iPhone 16 Pro 128GB отправлена менеджеру!')">Забронировать</button>
+    </div>
+    <div class="card">
+      <div class="title">AirPods Pro 2 (USB-C)</div>
+      <div class="desc">Оригинал, проверка по серийному номеру</div>
+      <div class="price">780 BYN</div>
+      <button class="btn" onclick="demoAction('Заявка на бронь: AirPods Pro 2 отправлена менеджеру!')">Забронировать</button>
+    </div>
+  </div>
+
+  <div id="tradein" class="hidden">
+    <div class="card">
+      <div class="title">Оценка вашего устройства</div>
+      <div class="desc">Заполните данные — рассчитаем доплату за 5 минут</div>
+      <input type="text" id="model" placeholder="Ваша модель (например, iPhone 14 Pro 256)">
+      <input type="text" id="cond" placeholder="Состояние АКБ (%) и внешний вид">
+      <input type="text" id="contact" placeholder="Ваш @username или телефон">
+      <button class="btn" onclick="demoTradeIn()">Рассчитать Trade-In</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    function switchTab(tabId, el) {
+      document.getElementById('catalog').classList.add('hidden');
+      document.getElementById('tradein').classList.add('hidden');
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function demoAction(msg) {
+      if (tg.initData) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    function demoTradeIn() {
+      const m = document.getElementById('model').value || 'iPhone 14 Pro 256';
+      demoAction('Заявка на Trade-In (' + m + ') мгновенно передана в чат менеджеров!');
+    }
+  </script>
+</body>
+</html>
