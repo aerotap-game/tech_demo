@@ -39,19 +39,19 @@
       <div class="title">iPhone 16 Pro Max 256GB Desert Titanium</div>
       <div class="desc">Новый, запечатанный, официальная гарантия 12 мес.</div>
       <div class="price">4 150 BYN</div>
-      <button class="btn" onclick="demoAction('Заявка на бронь: iPhone 16 Pro Max 256GB отправлена менеджеру!')">Забронировать</button>
+      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: iPhone 16 Pro Max 256GB Desert Titanium (4 150 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
     </div>
     <div class="card">
       <div class="title">iPhone 16 Pro 128GB Natural Titanium</div>
       <div class="desc">В наличии, чехол и защитное стекло в подарок</div>
       <div class="price">3 590 BYN</div>
-      <button class="btn" onclick="demoAction('Заявка на бронь: iPhone 16 Pro 128GB отправлена менеджеру!')">Забронировать</button>
+      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: iPhone 16 Pro 128GB Natural Titanium (3 590 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
     </div>
     <div class="card">
       <div class="title">AirPods Pro 2 (USB-C)</div>
       <div class="desc">Оригинал, проверка по серийному номеру</div>
       <div class="price">780 BYN</div>
-      <button class="btn" onclick="demoAction('Заявка на бронь: AirPods Pro 2 отправлена менеджеру!')">Забронировать</button>
+      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: AirPods Pro 2 USB-C (780 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
     </div>
   </div>
 
@@ -61,14 +61,17 @@
       <div class="desc">Заполните данные — рассчитаем доплату за 5 минут</div>
       <input type="text" id="model" placeholder="Ваша модель (например, iPhone 14 Pro 256)">
       <input type="text" id="cond" placeholder="Состояние АКБ (%) и внешний вид">
-      <input type="text" id="contact" placeholder="Ваш @username или телефон">
-      <button class="btn" onclick="demoTradeIn()">Рассчитать Trade-In</button>
+      <input type="text" id="target" placeholder="На какую модель хотите обменять?">
+      <button class="btn" onclick="sendTradeIn()">Рассчитать Trade-In</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
+
+    // Юзернейм менеджера без символа @
+    const MANAGER_USERNAME = 'temaogg';
 
     function switchTab(tabId, el) {
       document.getElementById('catalog').classList.add('hidden');
@@ -78,14 +81,25 @@
       el.classList.add('active');
     }
 
-    function demoAction(msg) {
-      if (tg.initData) tg.showAlert(msg);
-      else alert(msg);
+    function openManagerChat(messageText) {
+      const encodedText = encodeURIComponent(messageText);
+      const url = `https://t.me{MANAGER_USERNAME}?text=${encodedText}`;
+      
+      // Если открыто внутри Telegram — используем нативный метод открытия ссылки
+      if (tg.initData) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
     }
 
-    function demoTradeIn() {
-      const m = document.getElementById('model').value || 'iPhone 14 Pro 256';
-      demoAction('Заявка на Trade-In (' + m + ') мгновенно передана в чат менеджеров!');
+    function sendTradeIn() {
+      const m = document.getElementById('model').value || 'не указана';
+      const c = document.getElementById('cond').value || 'не указано';
+      const t = document.getElementById('target').value || 'не указана';
+      
+      const msg = `Здравствуйте! Рассчитайте, пожалуйста, Trade-In:\n• Моё устройство: ${m}\n• Состояние: ${c}\n• Хочу поменять на: ${t}`;
+      openManagerChat(msg);
     }
   </script>
 </body>
