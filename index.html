@@ -3,103 +3,365 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Tech Store Demo</title>
+  <title>iStore Catalog</title>
   <script src="https://telegram.org"></script>
   <style>
-    :root { --bg: #f2f2f7; --card: #ffffff; --text: #000000; --sub: #8e8e93; --accent: #007aff; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
-    .header { font-size: 20px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .badge { font-size: 11px; background: #e5e5ea; color: #3a3a3c; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
-    .tabs { display: flex; background: #e5e5ea; border-radius: 10px; padding: 2px; margin-bottom: 16px; }
-    .tab { flex: 1; text-align: center; padding: 8px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; }
-    .tab.active { background: var(--card); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .desc { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
-    .price { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
-    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    input { width: 100%; box-sizing: border-box; padding: 11px; margin-bottom: 10px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 14px; background: var(--card); }
-    .hidden { display: none; }
+    :root {
+      --bg: #ffffff;
+      --gray-bg: #f5f5f7;
+      --border: #e5e5ea;
+      --text: #1d1d1f;
+      --sub: #6e6e73;
+      --black: #1d1d1f;
+      --blue: #0071e3;
+      --green: #248a3d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+    }
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .logo { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+    .city { font-size: 12px; color: var(--sub); background: var(--gray-bg); padding: 5px 10px; border-radius: 14px; font-weight: 500; }
+    .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .nav-pills { display: flex; gap: 8px; margin-bottom: 16px; }
+    .pill {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--gray-bg);
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--black); color: #ffffff; }
+    .search-box {
+      width: 100%;
+      background: var(--gray-bg);
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .cats {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      padding-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sub);
+      white-space: nowrap;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .cat-tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--black); }
+    .product { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .product:last-child { border-bottom: none; }
+    .thumb {
+      width: 92px;
+      height: 104px;
+      background: var(--gray-bg);
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+    .device-phone {
+      width: 38px;
+      height: 72px;
+      border-radius: 8px;
+      border: 2px solid #3a3a3c;
+      background: linear-gradient(145deg, #e2d5c8, #cbbba8);
+    }
+    .device-phone.natural { background: linear-gradient(145deg, #dcdad5, #b8b5ae); }
+    .device-mac {
+      width: 64px;
+      height: 40px;
+      border-radius: 4px 4px 0 0;
+      border: 2px solid #2c2c2e;
+      background: #1c1c1e;
+      position: relative;
+    }
+    .device-mac::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: -6px;
+      width: 72px;
+      height: 3px;
+      background: #8e8e93;
+      border-radius: 2px;
+    }
+    .device-pods {
+      width: 44px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #d1d1d6;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .p-top { margin-bottom: 8px; }
+    .p-badge { font-size: 11px; font-weight: 600; color: var(--green); margin-bottom: 3px; display: block; }
+    .p-title { font-size: 15px; font-weight: 600; line-height: 1.25; margin-bottom: 4px; }
+    .p-sub { font-size: 12px; color: var(--sub); line-height: 1.35; }
+    .p-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .p-price { font-size: 16px; font-weight: 700; }
+    .p-credit { font-size: 11px; color: var(--sub); display: block; font-weight: 400; }
+    .btn-order {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ti-box { background: var(--gray-bg); border-radius: 14px; padding: 16px; }
+    .ti-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .ti-box p { font-size: 13px; color: var(--sub); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .field input, .field select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .cond-row { display: flex; gap: 6px; }
+    .cond-btn {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .cond-btn.active { border-color: var(--black); background: var(--black); color: #fff; }
+    .btn-submit {
+      width: 100%;
+      background: var(--black);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <span>Каталог техники</span>
-    <span class="badge">В наличии • Минск</span>
+  <div class="navbar">
+    <div class="logo">iStore Catalog</div>
+    <div class="city">Минск • Самовывоз / Доставка</div>
   </div>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('catalog', this)">Витрина</div>
-    <div class="tab" onclick="switchTab('tradein', this)">Оценка Trade-In</div>
-  </div>
+  <div class="container">
+    <div class="nav-pills">
+      <div class="pill active" onclick="setTab('catalog', this)">Каталог товаров</div>
+      <div class="pill" onclick="setTab('tradein', this)">Обмен Trade-In</div>
+    </div>
 
-  <div id="catalog">
-    <div class="card">
-      <div class="title">iPhone 16 Pro Max 256GB Desert Titanium</div>
-      <div class="desc">Новый, запечатанный, официальная гарантия 12 мес.</div>
-      <div class="price">4 150 BYN</div>
-      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: iPhone 16 Pro Max 256GB Desert Titanium (4 150 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
-    </div>
-    <div class="card">
-      <div class="title">iPhone 16 Pro 128GB Natural Titanium</div>
-      <div class="desc">В наличии, чехол и защитное стекло в подарок</div>
-      <div class="price">3 590 BYN</div>
-      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: iPhone 16 Pro 128GB Natural Titanium (3 590 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
-    </div>
-    <div class="card">
-      <div class="title">AirPods Pro 2 (USB-C)</div>
-      <div class="desc">Оригинал, проверка по серийному номеру</div>
-      <div class="price">780 BYN</div>
-      <button class="btn" onclick="openManagerChat('Здравствуйте! Хочу забронировать: AirPods Pro 2 USB-C (780 BYN). Подскажите по наличию?')">Купить / Забронировать</button>
-    </div>
-  </div>
+    <div id="catalog">
+      <input type="text" class="search-box" id="search" placeholder="Поиск по модели (например, 16 Pro или AirPods)..." oninput="searchItems()">
 
-  <div id="tradein" class="hidden">
-    <div class="card">
-      <div class="title">Оценка вашего устройства</div>
-      <div class="desc">Заполните данные — рассчитаем доплату за 5 минут</div>
-      <input type="text" id="model" placeholder="Ваша модель (например, iPhone 14 Pro 256)">
-      <input type="text" id="cond" placeholder="Состояние АКБ (%) и внешний вид">
-      <input type="text" id="target" placeholder="На какую модель хотите обменять?">
-      <button class="btn" onclick="sendTradeIn()">Рассчитать Trade-In</button>
+      <div class="cats">
+        <div class="cat-tab active" onclick="setCat('all', this)">Все</div>
+        <div class="cat-tab" onclick="setCat('iphone', this)">iPhone</div>
+        <div class="cat-tab" onclick="setCat('mac', this)">MacBook</div>
+        <div class="cat-tab" onclick="setCat('acc', this)">Аудио и часы</div>
+      </div>
+
+      <div id="list">
+        <div class="product" data-cat="iphone">
+          <div class="thumb"><div class="device-phone"></div></div>
+          <div class="info">
+            <div class="p-top">
+              <span class="p-badge">В наличии сегодня</span>
+              <div class="p-title">Apple iPhone 16 Pro Max 256GB Desert Titanium</div>
+              <div class="p-sub">Новый, запечатанный • Гарантия 12 мес.</div>
+            </div>
+            <div class="p-bottom">
+              <div class="p-price">4 150 BYN<span class="p-credit">или от 185 BYN/мес</span></div>
+              <button class="btn-order" onclick="buy('iPhone 16 Pro Max 256GB Desert Titanium', '4 150 BYN')">Заказать</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product" data-cat="iphone">
+          <div class="thumb"><div class="device-phone natural"></div></div>
+          <div class="info">
+            <div class="p-top">
+              <span class="p-badge">В наличии сегодня</span>
+              <div class="p-title">Apple iPhone 16 Pro 128GB Natural Titanium</div>
+              <div class="p-sub">Защитное стекло в подарок при самовывозе</div>
+            </div>
+            <div class="p-bottom">
+              <div class="p-price">3 590 BYN<span class="p-credit">или от 160 BYN/мес</span></div>
+              <button class="btn-order" onclick="buy('iPhone 16 Pro 128GB Natural Titanium', '3 590 BYN')">Заказать</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product" data-cat="mac">
+          <div class="thumb"><div class="device-mac"></div></div>
+          <div class="info">
+            <div class="p-top">
+              <span class="p-badge">В наличии сегодня</span>
+              <div class="p-title">MacBook Air 13" M3 16/512GB Midnight</div>
+              <div class="p-sub">Русская гравировка клавиатуры в подарок</div>
+            </div>
+            <div class="p-bottom">
+              <div class="p-price">4 890 BYN<span class="p-credit">или от 215 BYN/мес</span></div>
+              <button class="btn-order" onclick="buy('MacBook Air 13 M3 16/512GB Midnight', '4 890 BYN')">Заказать</button>
+            </div>
+          </div>
+        </div>
+        <div class="product" data-cat="acc">
+          <div class="thumb"><div class="device-pods"></div></div>
+          <div class="info">
+            <div class="p-top">
+              <span class="p-badge">В наличии сегодня</span>
+              <div class="p-title">Наушники AirPods Pro 2 (USB-C)</div>
+              <div class="p-sub">Оригинал, проверка по серийному номеру</div>
+            </div>
+            <div class="p-bottom">
+              <div class="p-price">780 BYN<span class="p-credit">доставка по Минску 2 ч.</span></div>
+              <button class="btn-order" onclick="buy('AirPods Pro 2 USB-C', '780 BYN')">Заказать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRADE-IN -->
+    <div id="tradein" class="hidden">
+      <div class="ti-box">
+        <h3>Расчёт обмена по Trade-In</h3>
+        <p>Оценим ваше устройство за 5 минут и зачтём его стоимость при покупке нового.</p>
+
+        <div class="field">
+          <label>Ваше устройство</label>
+          <input type="text" id="old-model" placeholder="Например: iPhone 14 Pro 256GB">
+        </div>
+
+        <div class="field">
+          <label>Состояние устройства</label>
+          <div class="cond-row">
+            <div class="cond-btn active" onclick="pickCond(this, 'Отличное (АКБ 90%+)')">Отличное</div>
+            <div class="cond-btn" onclick="pickCond(this, 'Хорошее (АКБ 80-89%)')">Хорошее</div>
+            <div class="cond-btn" onclick="pickCond(this, 'Есть следы / нюансы')">Со следами</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>На что планируете обменять?</label>
+          <select id="new-model">
+            <option value="iPhone 16 Pro Max">iPhone 16 Pro Max</option>
+            <option value="iPhone 16 Pro">iPhone 16 Pro</option>
+            <option value="MacBook Air / Pro">MacBook Air / Pro</option>
+            <option value="Просто продать устройство">Просто продать устройство</option>
+          </select>
+        </div>
+
+        <button class="btn-submit" onclick="sendTI()">Узнать размер доплаты в чате</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
 
-    // Юзернейм менеджера без символа @
-    const MANAGER_USERNAME = 'temaogg';
+    const MANAGER = 'temaogg';
+    let selectedCond = 'Отличное (АКБ 90%+)';
 
-    function switchTab(tabId, el) {
+    function setTab(id, el) {
       document.getElementById('catalog').classList.add('hidden');
       document.getElementById('tradein').classList.add('hidden');
-      document.getElementById(tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
     }
 
-    function openManagerChat(messageText) {
-      const encodedText = encodeURIComponent(messageText);
-      const url = `https://t.me{MANAGER_USERNAME}?text=${encodedText}`;
-      
-      // Если открыто внутри Telegram — используем нативный метод открытия ссылки
-      if (tg.initData) {
+    function setCat(cat, el) {
+      document.querySelectorAll('.cat-tab').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.product').forEach(item => {
+        item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+
+    function searchItems() {
+      const q = document.getElementById('search').value.toLowerCase();
+      document.querySelectorAll('.product').forEach(item => {
+        const title = item.querySelector('.p-title').textContent.toLowerCase();
+        item.style.display = title.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function pickCond(el, val) {
+      document.querySelectorAll('.cond-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      selectedCond = val;
+    }
+
+    function goChat(text) {
+      const url = 'https://t.me' + MANAGER + '?text=' + encodeURIComponent(text);
+      if (tg && tg.initData) {
         tg.openTelegramLink(url);
       } else {
         window.open(url, '_blank');
       }
     }
 
-    function sendTradeIn() {
-      const m = document.getElementById('model').value || 'не указана';
-      const c = document.getElementById('cond').value || 'не указано';
-      const t = document.getElementById('target').value || 'не указана';
-      
-      const msg = `Здравствуйте! Рассчитайте, пожалуйста, Trade-In:\n• Моё устройство: ${m}\n• Состояние: ${c}\n• Хочу поменять на: ${t}`;
-      openManagerChat(msg);
+    function buy(title, price) {
+      goChat('Здравствуйте! Интересует покупка:\n• Модель: ' + title + '\n• Цена: ' + price + '\nПодскажите, есть ли в наличии?');
+    }
+
+    function sendTI() {
+      const oldM = document.getElementById('old-model').value.trim() || 'не указана';
+      const newM = document.getElementById('new-model').value;
+      goChat('Здравствуйте! Рассчитайте, пожалуйста, Trade-In:\n• Сдаю: ' + oldM + '\n• Состояние: ' + selectedCond + '\n• Хочу взять: ' + newM);
     }
   </script>
 </body>
